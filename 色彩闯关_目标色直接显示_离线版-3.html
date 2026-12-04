@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171820">
+<title>色彩闯关 · 画师训练</title>
+<style>
+:root{--bg:#171820;--card:#23252e;--card2:#2d303a;--line:#40434f;--txt:#f4f2f8;--muted:#a9adbb;--accent:#cda8ff;--green:#9ce5b0;--red:#ff9e9e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;padding:14px}
+.app{max-width:760px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.head h1{font-size:22px;margin:0}.head p{font-size:12px;color:var(--muted);margin:3px 0}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--muted);font-size:12px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}.leveltop{display:flex;align-items:center;justify-content:space-between;gap:10px}.leveltop h2{margin:0;font-size:17px}.progress{height:8px;background:#3b3e49;border-radius:99px;overflow:hidden;margin:12px 0 8px}.progress>div{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.levelpick{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px}.levelbtn{flex:0 0 auto;min-width:42px;padding:8px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--txt)}.levelbtn.active{border-color:var(--accent);color:var(--accent)}.levelbtn.lock{opacity:.35}
+.challenge{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.targetbox{border:1px solid var(--line);border-radius:14px;padding:12px;min-height:90px}.targetcolor{height:42px;border-radius:9px;background:linear-gradient(135deg,#343743,#282a32);display:flex;align-items:center;justify-content:center;color:#9296a2;font-size:12px}.targetbox h3{font-size:13px;margin:0 0 8px}.targetbox p{font-size:12px;color:var(--muted);margin:6px 0 0}.yourcolor{height:42px;border-radius:9px;border:1px solid #ffffff24}
+.palettewrap{display:flex;justify-content:center;margin:5px 0 0}.canvasbox{width:min(100%,370px);aspect-ratio:1;position:relative}.canvasbox canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none}.hint{font-size:12px;text-align:center;color:var(--muted);margin:0 0 9px}.hsvcontrols{display:grid;gap:10px;margin:8px 0 14px}.hsvrow{display:grid;grid-template-columns:26px 1fr 48px;gap:8px;align-items:center;font-size:13px;color:var(--muted)}.hsvrow input{width:100%;height:24px;accent-color:#d2aaff}.hsvrow output{text-align:right;color:var(--txt);font-variant-numeric:tabular-nums}.hue-slider{background:linear-gradient(to right,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}.sat-slider{background:linear-gradient(to right,#aaa,hsl(var(--hue),100%,50%))}.val-slider{background:linear-gradient(to right,#000,hsl(var(--hue),100%,50%),#fff)}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.button{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:12px;padding:12px;min-height:46px;font:inherit;font-weight:600}.button.primary{background:var(--accent);color:#241b31;border-color:transparent}.button:disabled{opacity:.45}
+.feedback{display:none;background:var(--card2);border-radius:14px;padding:12px;margin-top:10px}.feedback.show{display:block}.fscore{font-size:28px;font-weight:850}.fmetrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.fmetrics div{background:#23252d;padding:8px;border-radius:9px;font-size:12px;color:var(--muted)}.fmetrics strong{display:block;color:var(--txt);font-size:16px}.nextrow{margin-top:9px}
+.sectiontitle{font-size:15px;margin:0 0 9px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--card2);border-radius:12px;padding:10px}.stat small{color:var(--muted)}.stat strong{font-size:20px;display:block;margin-top:3px}.record{font-size:12px;color:var(--muted);margin-top:8px}
+.toast{color:var(--muted);font-size:12px;min-height:18px;margin-top:7px;text-align:center}
+@media(max-width:420px){body{padding:9px}.card{padding:11px}.head h1{font-size:20px}.challenge{gap:7px}.targetbox{padding:9px}.canvasbox{width:min(100%,340px)}.button{padding:10px}.stats{gap:6px}}
+</style>
+</head>
+<body><main class="app" id="app">
+<header class="head"><div><h1>🎨 色彩闯关</h1><p>画世界 Pro 式色环 · 单文件离线训练</p></div><div class="pill" id="streakPill">🏆 0 分</div></header>
+<section class="card">
+<div class="leveltop"><h2 id="levelName">第 1 关 · 色相入门</h2><span class="pill" id="roundLabel">第 1 / 5 题</span></div>
+<div class="progress"><div id="progressFill"></div></div><div class="meta"><span id="levelDesc">识别基本色相</span><span id="levelScore">本关 0 / 500</span></div>
+<div class="levelpick" id="levelPicker"></div>
+</section>
+<section class="card">
+<div class="challenge">
+<div class="targetbox"><h3>🎯 目标颜色</h3><div class="targetcolor" id="targetPreview"></div><p id="targetHint">直接观察目标颜色，用色环和方块调出相近颜色。</p></div>
+<div class="targetbox"><h3>🖌️ 你的调色</h3><div class="yourcolor" id="yourPreview"></div><p id="yourHex">HEX —</p></div>
+</div>
+<p class="hint">拖动外圈选择色相 H · 内方形选择饱和度 S 与明度 V</p>
+<div class="palettewrap"><div class="canvasbox"><canvas id="picker" width="600" height="600" aria-label="色环和饱和度明度方块"></canvas></div></div>
+<div class="hsvcontrols"><div class="hsvrow"><span>H</span><input id="hSlider" class="hue-slider" type="range" min="0" max="359" value="0"><output id="hOut">0°</output></div><div class="hsvrow"><span>S</span><input id="sSlider" class="sat-slider" type="range" min="0" max="100" value="70"><output id="sOut">70</output></div><div class="hsvrow"><span>V</span><input id="vSlider" class="val-slider" type="range" min="0" max="100" value="75"><output id="vOut">75</output></div></div>
+<div class="buttons"><button class="button primary" id="submit">提交答案</button><button class="button" id="resetPick">重置调色</button></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="buttons nextrow"><button class="button" id="next" disabled>下一题 →</button><button class="button" id="restartLevel">重练本关</button></div>
+<div class="toast" id="toast"></div>
+</section>
+<section class="card">
+<h3 class="sectiontitle">📊 训练数据</h3><div class="stats"><div class="stat"><small>累计挑战</small><strong id="totalRounds">0</strong></div><div class="stat"><small>平均准确度</small><strong id="avgScore">—</strong></div><div class="stat"><small>最高分</small><strong id="bestScore">—</strong></div></div><div class="record" id="records">完成关卡，成绩会保存在此浏览器。</div><div class="buttons"><button class="button" id="resetProgress">清除进度</button><button class="button" id="showHelp">玩法说明</button></div>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('picker'),cx=cv.getContext('2d');
+const levels=[
+{name:'色相入门',desc:'先练辨认颜色家族：红、黄、绿、蓝、紫等。',mode:'h',difficulty:'easy'},
+{name:'饱和度控制',desc:'同色相里，判断颜色是鲜艳还是灰。',mode:'s',difficulty:'easy'},
+{name:'明度阶梯',desc:'训练亮、暗的视觉判断。',mode:'v',difficulty:'easy'},
+{name:'综合色彩',desc:'同时判断色相、饱和度、明度。',mode:'all',difficulty:'normal'},
+{name:'低饱和挑战',desc:'灰调、莫兰迪与微妙色偏。',mode:'all',difficulty:'hard'},
+{name:'暗部色彩',desc:'在深色中分辨色相与明度差异。',mode:'all',difficulty:'hard'},
+{name:'肤色观察',desc:'练习暖肤色与不同明暗变化。',mode:'all',difficulty:'normal',category:'skin'},
+{name:'自然色观察',desc:'从植物、天空、土石等自然色中判断。',mode:'all',difficulty:'normal',category:'nature'},
+{name:'综合色彩进阶',desc:'更细微的色相、饱和度与明度差别。',mode:'all',difficulty:'expert'},
+{name:'色彩大师',desc:'随机综合考验，目标色不提供文字提示。',mode:'all',difficulty:'expert'}
+];
+const roundsPerLevel=5;
+let state={unlocked:1,stars:{},records:[],level:1,round:1,target:null,guess:{h:0,s:70,v:75},done:false,ringHue:0};
+try{const saved=JSON.parse(localStorage.getItem('proColorQuest')||'{}');state.unlocked=Math.max(1,Math.min(10,saved.unlocked||1));state.stars=saved.stars||{};state.records=saved.records||[]}catch(_){}
+function persist(){try{localStorage.setItem('proColorQuest',JSON.stringify({unlocked:state.unlocked,stars:state.stars,records:state.records}))}catch(_){$('toast').textContent='本浏览器无法保存数据。'}}
+function rgb(h,s,v){s/=100;v/=100;let c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c,r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)]}
+function hex(c){return '#'+rgb(c.h,c.s,c.v).map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()}
+function diffHue(a,b){return Math.abs((a-b+540)%360-180)}
+function genTarget(l){let h=Math.random()*360,s=25+Math.random()*70,v=25+Math.random()*70;
+if(l.mode==='h'){s=75+Math.random()*20;v=70+Math.random()*25}
+if(l.mode==='s'){h=Math.random()*360;v=55+Math.random()*35;s=10+Math.random()*90}
+if(l.mode==='v'){h=Math.random()*360;s=45+Math.random()*50;v=8+Math.random()*88}
+if(l.difficulty==='hard'){s=8+Math.random()*48;v=18+Math.random()*75}
+if(l.difficulty==='expert'){s=5+Math.random()*45;v=8+Math.random()*65}
+if(l.category==='skin'){h=8+Math.random()*42;s=18+Math.random()*48;v=38+Math.random()*58}
+if(l.category==='nature'){h=[35,65,100,135,180,210][Math.floor(Math.random()*6)]+Math.random()*20;s=25+Math.random()*65;v=20+Math.random()*75}
+return {h:Math.round(h)%360,s:Math.round(s),v:Math.round(v)}}
+function newQuestion(){const l=levels[state.level-1];state.target=genTarget(l);state.done=false;state.peeked=false;state.guess={h:Math.floor(Math.random()*360),s:65,v:70};state.ringHue=state.guess.h;$('feedback').classList.remove('show');$('next').disabled=true;$('submit').disabled=false;$('targetPreview').style.background=hex(state.target);$('targetPreview').textContent='目标色';$('targetHint').textContent='直接观察目标颜色，调出相近色。'+(l.mode==='h'?'本题重点：色相':l.mode==='s'?'本题重点：饱和度':l.mode==='v'?'本题重点：明度':'综合判断');updateUI();draw();$('toast').textContent='';}
+function updateUI(){let l=levels[state.level-1];$('levelName').textContent=`第 ${state.level} 关 · ${l.name}`;$('levelDesc').textContent=l.desc;$('roundLabel').textContent=`第 ${state.round} / ${roundsPerLevel} 题`;$('levelScore').textContent=`本关 ${state.stars[state.level]||0} / 500`;$('progressFill').style.width=((state.round-1)/roundsPerLevel*100)+'%';$('yourPreview').style.background=hex(state.guess);$('yourHex').textContent='HEX '+hex(state.guess);$('streakPill').textContent='🏆 '+Object.values(state.stars).reduce((a,b)=>a+b,0)+' 分';$('levelPicker').innerHTML='';levels.forEach((lev,i)=>{let n=i+1,b=document.createElement('button');b.className='levelbtn'+(n===state.level?' active':'')+(n>state.unlocked?' lock':'');b.textContent=n>state.unlocked?'🔒':n;b.disabled=n>state.unlocked;b.addEventListener('click',()=>{state.level=n;state.round=1;newQuestion()});$('levelPicker').appendChild(b)});syncSliders();updateStats()}
+function draw(){const W=cv.width,H=cv.height,c=W/2,outer=278,ringInner=220,box=196;cx.clearRect(0,0,W,H);
+// 画世界Pro式：色相环 + 中央二维饱和度/明度方块，色相角度与取色完全对应
+for(let a=0;a<360;a++){cx.beginPath();cx.arc(c,c,outer,(a-1.05)*Math.PI/180,(a+0.25)*Math.PI/180);cx.strokeStyle=`hsl(${a},100%,50%)`;cx.lineWidth=outer-ringInner;cx.stroke()}
+cx.beginPath();cx.arc(c,c,(outer+ringInner)/2,0,Math.PI*2);cx.strokeStyle='#fff2';cx.lineWidth=1;cx.stroke();
+// hue selector: 0° red at right, 90° yellow below, 180° cyan left, 270° blue above
+let rad=state.guess.h*Math.PI/180,rr=(outer+ringInner)/2;cx.beginPath();cx.arc(c+Math.cos(rad)*rr,c+Math.sin(rad)*rr,13,0,Math.PI*2);cx.fillStyle='#fff';cx.fill();cx.strokeStyle='#252630';cx.lineWidth=4;cx.stroke();
+// square gradient: left white -> selected hue, top fully bright -> bottom black
+let left=c-box/2,top=c-box/2;let grad=cx.createLinearGradient(left,top,left+box,top);grad.addColorStop(0,'#fff');grad.addColorStop(1,`hsl(${state.guess.h},100%,50%)`);cx.fillStyle=grad;cx.fillRect(left,top,box,box);let black=cx.createLinearGradient(left,top,left,top+box);black.addColorStop(0,'rgba(0,0,0,0)');black.addColorStop(1,'#000');cx.fillStyle=black;cx.fillRect(left,top,box,box);cx.strokeStyle='#ffffff66';cx.lineWidth=2;cx.strokeRect(left,top,box,box);
+let px=left+state.guess.s/100*box,py=top+(100-state.guess.v)/100*box;cx.beginPath();cx.arc(px,py,11,0,Math.PI*2);cx.strokeStyle='#fff';cx.lineWidth=4;cx.stroke();cx.strokeStyle='#252630';cx.lineWidth=1.5;cx.stroke();
+}
+function canvasPoint(e){let r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*cv.width,y:(e.clientY-r.top)/r.height*cv.height}}
+function pick(e){if(state.done)return;let p=canvasPoint(e),dx=p.x-300,dy=p.y-300,dist=Math.sqrt(dx*dx+dy*dy);if(dist>210&&dist<290){state.guess.h=(Math.atan2(dy,dx)*180/Math.PI+360)%360}else if(Math.abs(dx)<115&&Math.abs(dy)<115){state.guess.s=Math.max(0,Math.min(100,(dx+98)/196*100));state.guess.v=Math.max(0,Math.min(100,100-(dy+98)/196*100))}updateUI();draw()}
+function syncSliders(){ $('hSlider').value=Math.round(state.guess.h)%360;$('sSlider').value=Math.round(state.guess.s);$('vSlider').value=Math.round(state.guess.v);$('hOut').textContent=Math.round(state.guess.h)+'°';$('sOut').textContent=Math.round(state.guess.s);$('vOut').textContent=Math.round(state.guess.v);document.documentElement.style.setProperty('--hue',state.guess.h)}
+['hSlider','sSlider','vSlider'].forEach((id)=>$(id).addEventListener('input',()=>{if(state.done)return;let key=id==='hSlider'?'h':id==='sSlider'?'s':'v';state.guess[key]=Number($(id).value);updateUI();draw()}));
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pick(e)});cv.addEventListener('pointermove',e=>{if(e.buttons)pick(e)});
+function score(){if(state.done)return;let t=state.target,g=state.guess,l=levels[state.level-1];let dh=diffHue(t.h,g.h),ds=Math.abs(t.s-g.s),dv=Math.abs(t.v-g.v);let sh=Math.max(0,100-dh/180*100),ss=Math.max(0,100-ds),sv=Math.max(0,100-dv);let w=l.mode==='h'?[.8,.1,.1]:l.mode==='s'?[.15,.75,.1]:l.mode==='v'?[.15,.1,.75]:l.difficulty==='expert'?[.4,.3,.3]:[.35,.3,.35];let total=Math.round(sh*w[0]+ss*w[1]+sv*w[2]);state.done=true;$('submit').disabled=true;$('next').disabled=false;$('targetPreview').style.background=hex(t);$('targetPreview').textContent=hex(t);$('targetHint').textContent=`目标 H${Math.round(t.h)}° · S${t.s}% · V${t.v}%`;let star=total>=90?3:total>=75?2:total>=55?1:0;let old=state.stars[state.level]||0;state.stars[state.level]=Math.max(old,total);state.records.push({level:state.level,score:total,date:Date.now()});if(state.records.length>200)state.records=state.records.slice(-200);if(state.round===roundsPerLevel&&total>=65&&state.level===state.unlocked&&state.unlocked<10)state.unlocked++;persist();$('feedback').innerHTML=`<div class="fscore">${total} 分 ${'⭐'.repeat(star)||'—'}</div><div>${total>=90?'精准捕捉！':total>=75?'非常接近！':total>=55?'方向正确，继续调整！':'再观察一下色彩关系。'}</div><div class="fmetrics"><div>色相<strong>${Math.round(sh)}分</strong><small>偏差 ${dh.toFixed(1)}°</small></div><div>饱和度<strong>${Math.round(ss)}分</strong><small>偏差 ${ds}％</small></div><div>明度<strong>${Math.round(sv)}分</strong><small>偏差 ${dv}％</small></div></div><p class="record">你的颜色 ${hex(g)}　目标颜色 ${hex(t)}</p>`;$('feedback').classList.add('show');$('progressFill').style.width=(state.round/roundsPerLevel*100)+'%';$('levelScore').textContent=`本关最佳 ${state.stars[state.level]||0} 分`;updateUI();if(state.round===roundsPerLevel){$('next').textContent='本关结算 →'}else $('next').textContent='下一题 →'}
+
+$('submit').addEventListener('click',score);
+$('next').addEventListener('click',()=>{if(!state.done)return;if(state.round<roundsPerLevel){state.round++;newQuestion()}else{let earned=state.stars[state.level]||0;$('toast').textContent=`第 ${state.level} 关完成！本关最佳 ${earned} 分。${state.unlocked>state.level?'新关卡已解锁！':''}`;if(state.level<state.unlocked){state.level++;state.round=1;newQuestion()}else{state.round=1;newQuestion()}}});
+$('resetPick').addEventListener('click',()=>{state.guess={h:Math.floor(Math.random()*360),s:65,v:70};state.ringHue=state.guess.h;updateUI();draw()});
+$('restartLevel').addEventListener('click',()=>{state.round=1;newQuestion()});
+$('resetProgress').addEventListener('click',()=>{if(confirm('确定删除所有关卡解锁和训练成绩吗？')){state.unlocked=1;state.stars={};state.records=[];state.level=1;state.round=1;persist();newQuestion()}});
+$('showHelp').addEventListener('click',()=>alert('玩法：\\n1. 外圈色环拖动选择色相（H）。\\n2. 中间方块横向选择饱和度（S），纵向选择明度（V）。\\n3. 提交后揭晓目标色并评分。\\n4. 每关 5 题；完成第 5 题且该题达到 65 分，可解锁下一关。\\n5. 分数按关卡重点加权：色相关更看 H，饱和度关更看 S，明度关更看 V。成绩存于本浏览器。'));
+function updateStats(){let r=state.records; $('totalRounds').textContent=r.length;if(!r.length){$('avgScore').textContent='—';$('bestScore').textContent='—';$('records').textContent='完成关卡，成绩会保存在此浏览器。';return}let avg=Math.round(r.reduce((a,b)=>a+b.score,0)/r.length),best=Math.max(...r.map(x=>x.score));$('avgScore').textContent=avg;$('bestScore').textContent=best;$('records').textContent=`最近成绩：${r.slice(-8).map(x=>`第${x.level}关 ${x.score}分`).join(' · ')}`}
+newQuestion();
+})();
+</script>
+</body></html>
